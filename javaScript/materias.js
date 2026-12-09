@@ -202,6 +202,27 @@ function crearFormulario() {
 
     formulario.appendChild(input);
 
+    //! Acá intentmos crear el select 
+
+    const select = document.createElement("select");
+
+    const opcion1 = document.createElement("option");
+    opcion1.value = "1";
+    opcion1.textContent = "Juan Pérez";
+
+    const opcion2 = document.createElement("option");
+    opcion2.value = "2";
+    opcion2.textContent = "Ana Gómez";
+
+    // Agregar las opciones al select
+    select.appendChild(opcion1);
+    select.appendChild(opcion2);
+
+    // Agregar el select al formulario
+    formulario.appendChild(select);
+
+    //! -- hasta acá
+
 
     // Agregamos el botón guardar
     const botonAgregar = crearBoton("guardar");
