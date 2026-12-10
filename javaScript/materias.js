@@ -134,7 +134,7 @@ filaCabecera.appendChild(acciones);
 const tbody = document.createElement("tbody");
 tabla.appendChild(tbody);
 
-//* Acá tengo que crear todo dinamicamente
+//* Acá tengo que crear todo dinamicamente ---------------------------------------------
 
 //* Primero hago el fetch:
 /*
@@ -150,50 +150,69 @@ async function obtenerAlumnos(){
 
     const datos = await (resultado).json();
 
-    console.log(datos);
+    return datos;
 }
 
 obtenerAlumnos();
 
 //* Ahora, creo las tablas dinámicamente para hacer el get
 
+async function mostrarAlumnos(){
+
+    const materias = await obtenerAlumnos(); //es un array de objetos
+
+    for ( let materia of materias){
+
+        const nombreMateria = materia.nombre;
+
+        const nombreProfesor = materia.nombre_profesor;
+
+        // Lo imprime al hacer f12:
+        //console.log( nombreMateria , nombreProfesor);
+
+        const tr = document.createElement("tr");
+
+        tbody.appendChild(tr);
+
+        //*** Datos traidos de la bd */
+
+        // Función para crear columnas (td) en la filaCabecera
+
+        function crearColumnaTbody(idNombre){
+
+            const td = document.createElement("td");
+            td.id = idNombre;
+            return td;
+        }
+
+        const nombreHCMateria = crearColumnaTbody("HCnombreMateria");
+        nombreHCMateria.textContent = nombreMateria;
+        tr.appendChild(nombreHCMateria);
+
+        const nombreHCprofesor = crearColumnaTbody("HCnombreProfesor");
+        nombreHCprofesor.textContent = nombreProfesor;
+        tr.appendChild(nombreHCprofesor);
+
+        const accionesHC = crearColumnaTbody("HCacciones");
+        accionesHC.className = "acciones";
+        tr.appendChild(accionesHC);
+
+        //creo los dos botones que van en acciones
+
+        const botonEditar = crearBoton("btnEditar");
+        botonEditar.textContent = "Editar";
+        accionesHC.appendChild(botonEditar);
+
+        const botonEliminar = crearBoton("btnEliminar");
+        botonEliminar.textContent = "Eliminar";
+        accionesHC.appendChild(botonEliminar);
+                
+            }
+        };
+
+mostrarAlumnos();
 
 
-const tr = document.createElement("tr");
-tbody.appendChild(tr);
-
-//*** Datos hardcodeados */
-
-// Función para crear columnas (td) en la filaCabecera
-
-function crearColumnaTbody(idNombre){
-
-    const td = document.createElement("td");
-    td.id = idNombre;
-    return td;
-}
-
-const nombreHCMateria = crearColumnaTbody("HCnombreMateria");
-nombreHCMateria.textContent = "Química";
-tr.appendChild(nombreHCMateria);
-
-const nombreHCprofesor = crearColumnaTbody("HCnombreProfesor");
-nombreHCprofesor.textContent = "Laurita";
-tr.appendChild(nombreHCprofesor);
-
-const accionesHC = crearColumnaTbody("HCacciones");
-accionesHC.className = "acciones";
-tr.appendChild(accionesHC);
-
-//creo los dos botones que van en acciones
-
-const botonEditar = crearBoton("btnEditar");
-botonEditar.textContent = "Editar";
-accionesHC.appendChild(botonEditar);
-
-const botonEliminar = crearBoton("btnEliminar");
-botonEliminar.textContent = "Eliminar";
-accionesHC.appendChild(botonEliminar);
 
 //* Me falta la parte de abajo ahora, el FORM
 
