@@ -94,6 +94,8 @@ divPrincipal.appendChild(Textoh2);
 
 // Creo sección materias para poner la tabla
 
+//*crea una sección, para agrupar lo de las materias
+
 const seccionProfesores = document.createElement("section");
 divPrincipal.appendChild(seccionProfesores);
 
@@ -131,6 +133,31 @@ filaCabecera.appendChild(acciones);
 
 const tbody = document.createElement("tbody");
 tabla.appendChild(tbody);
+
+//* Acá tengo que crear todo dinamicamente
+
+//* Primero hago el fetch:
+/*
+fetch("http://localhost:3000/materias")
+.then(resultados => resultados.json())
+.then( datos => {
+    console.log(datos)
+}); */
+
+async function obtenerAlumnos(){
+
+    const resultado = await fetch("http://localhost:3000/materias");
+
+    const datos = await (resultado).json();
+
+    console.log(datos);
+}
+
+obtenerAlumnos();
+
+//* Ahora, creo las tablas dinámicamente para hacer el get
+
+
 
 const tr = document.createElement("tr");
 tbody.appendChild(tr);
