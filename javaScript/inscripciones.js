@@ -238,75 +238,155 @@ const tbody = document.createElement("tbody");
 
 tabla.appendChild(tbody);
 
+ //* GET */
+
 
 // ======================================
-//       FILA HARDCODEADA NÚMERO 1
+//       OBTENER INSCRIPCIONES
 // ======================================
 
-const filaUno = document.createElement("tr");
+async function obtenerInscripciones() {
 
-tbody.appendChild(filaUno);
+    const respuesta = await fetch("http://localhost:3000/inscripciones");
 
+    const inscripciones = await respuesta.json();
 
-// Alumno
+    return inscripciones;
 
-const alumnoHCUno = crearColumnaTbody("alumnoHCUno");
-
-alumnoHCUno.textContent = "Macarena Aguirre";
-
-filaUno.appendChild(alumnoHCUno);
+}
 
 
-// Materia
+// ======================================
+//       MOSTRAR INSCRIPCIONES
+// ======================================
 
-const materiaHCUno = crearColumnaTbody("materiaHCUno");
+async function mostrarInscripciones() {
 
-materiaHCUno.textContent = "Base de Datos";
+    const inscripciones = await obtenerInscripciones();
 
-filaUno.appendChild(materiaHCUno);
+    // Limpiamos el tbody antes de cargar los datos
+    tbody.innerHTML = "";
 
+    // Recorremos las inscripciones recibidas
+    for (let inscripcion of inscripciones) {
 
-// Fecha
-
-const fechaHCUno = crearColumnaTbody("fechaHCUno");
-
-fechaHCUno.textContent = "16/06/2026";
-
-filaUno.appendChild(fechaHCUno);
-
-
-// Año
-
-const anioHCUno = crearColumnaTbody("anioHCUno");
-
-anioHCUno.textContent = "2026";
-
-filaUno.appendChild(anioHCUno);
+        // Extraemos los datos
+        const idInscripcion = inscripcion.id_inscripcion;
+        const nombreAlumno = inscripcion.alumno;
+        const nombreMateria = inscripcion.materia;
+        const fechaInscripcion = new Date(inscripcion.fecha).toLocaleDateString("es-AR");
+        const anioCursada = inscripcion.anio_cursada;
 
 
-// Acciones
-
-const accionesHCUno = crearColumnaTbody("accionesHCUno");
-accionesHCUno.className = "acciones";
-filaUno.appendChild(accionesHCUno);
+        // Creamos una fila
+        const fila = document.createElement("tr");
 
 
-// Botón editar
+        // Columna alumno
+        const columnaAlumno = crearColumnaTbody("columnaAlumno");
 
-const botonEditar = crearBoton("botonEditar");
+        columnaAlumno.textContent = nombreAlumno;
 
-botonEditar.textContent = "Editar";
-
-accionesHCUno.appendChild(botonEditar);
+        fila.appendChild(columnaAlumno);
 
 
-// Botón eliminar
+        // Columna materia
+        const columnaMateria = crearColumnaTbody("columnaMateria");
 
-const botonEliminar = crearBoton("botonEliminar");
+        columnaMateria.textContent = nombreMateria;
 
-botonEliminar.textContent = "Eliminar";
+        fila.appendChild(columnaMateria);
 
-accionesHCUno.appendChild(botonEliminar);
+
+        // Columna fecha
+        const columnaFecha = crearColumnaTbody("columnaFecha");
+
+        columnaFecha.textContent = fechaInscripcion;
+
+        fila.appendChild(columnaFecha);
+
+
+        // Columna año
+        const columnaAnio = crearColumnaTbody("columnaAnio");
+
+        columnaAnio.textContent = anioCursada;
+
+        fila.appendChild(columnaAnio);
+
+
+        // Columna acciones
+        const columnaAcciones = crearColumnaTbody("columnaAcciones");
+
+        columnaAcciones.className = "acciones";
+
+        fila.appendChild(columnaAcciones);
+
+
+        // Botón editar
+        const botonEditar = crearBoton("botonEditar");
+
+        botonEditar.textContent = "Editar";
+
+        columnaAcciones.appendChild(botonEditar);
+
+
+        // Botón eliminar
+        const botonEliminar = crearBoton("botonEliminar");
+
+        botonEliminar.textContent = "Eliminar";
+
+        columnaAcciones.appendChild(botonEliminar);
+
+
+        // Agregamos la fila al tbody
+        tbody.appendChild(fila);
+
+    }
+
+}
+
+
+// ======================================
+//       CARGAR INSCRIPCIONES
+// ======================================
+
+mostrarInscripciones();
+
+
+//*************************** */
+
+
+ // ======================================
+ //          TRAER ALUMNOS
+ // ======================================
+
+async function traerAlumnos() {
+
+    const respuesta = await fetch("http://localhost:3000/alumnos");
+
+    const alumnos = await respuesta.json();
+
+    return alumnos;
+
+}
+
+
+// ======================================
+ //          TRAER MATERIAS
+ // ======================================
+
+async function traerMaterias() {
+
+    const respuesta = await fetch("http://localhost:3000/materias");
+
+    const materias = await respuesta.json();
+
+    return materias;
+
+}
+
+
+
 
 
 // ======================================
@@ -331,7 +411,6 @@ function crearFormulario() {
 
 
     // Título del formulario
-
     const tituloFormulario = crearTextoh2("tituloFormulario");
 
     tituloFormulario.textContent = "Crear inscripción";
@@ -339,25 +418,100 @@ function crearFormulario() {
     formulario.appendChild(tituloFormulario);
 
 
-    // Input alumno
+    // ======================================
+    //              SELECT ALUMNOS
+    // ======================================
 
-    const inputAlumno = crearInput("inputAlumno");
+    async function mostrarAlumnos() {
 
-    inputAlumno.placeholder = "Nombre del alumno";
+    const selectAlumnos = document.createElement("select");
 
-    formulario.appendChild(inputAlumno);
+    selectAlumnos.id = "selectAlumnos";
+
+    formulario.appendChild(selectAlumnos);
+
+    const alumnos = await traerAlumnos();
+
+    const opcionInicial = document.createElement("option");
+
+    opcionInicial.value = "";
+
+    opcionInicial.textContent = "Seleccione un alumno";
+
+    selectAlumnos.appendChild(opcionInicial);
 
 
-    // Input materia
+    for (let alumno of alumnos) {
 
-    const inputMateria = crearInput("inputMateria");
+        const nombreAlumno = alumno.nombre;
+        const idAlumno = alumno.id_alumno;
 
-    inputMateria.placeholder = "Nombre de la materia";
+        const opcion = document.createElement("option");
 
-    formulario.appendChild(inputMateria);
+        opcion.value = idAlumno;
+        opcion.textContent = nombreAlumno;
+
+        selectAlumnos.appendChild(opcion);
+
+    }
+
+}
+    mostrarAlumnos();
 
 
-    // Input fecha
+    // ======================================
+    //              SELECT MATERIAS
+    // ======================================
+
+    async function mostrarMaterias() {
+
+        const selectMaterias = document.createElement("select");
+
+        selectMaterias.style.marginBottom = "10px";
+
+        selectMaterias.id = "selectMaterias";
+
+        formulario.appendChild(selectMaterias);
+
+        const materias = await traerMaterias();
+
+        
+
+        const opcionInicial = document.createElement("option");
+
+        opcionInicial.value = "";
+
+        opcionInicial.textContent = "Seleccione una materia";
+
+        selectMaterias.appendChild(opcionInicial);
+
+
+        for (let materia of materias) {
+
+            const nombreMateria = materia.nombre;
+
+            const idMateria = materia.id_materia;
+
+            const opcion = document.createElement("option");
+
+            opcion.value = idMateria;
+
+            opcion.textContent = nombreMateria;
+
+            selectMaterias.appendChild(opcion);
+
+        }
+
+        
+
+    }
+
+    mostrarMaterias();
+
+
+    // ======================================
+    //              INPUT FECHA
+    // ======================================
 
     const inputFecha = crearInput("inputFecha");
 
@@ -366,7 +520,9 @@ function crearFormulario() {
     formulario.appendChild(inputFecha);
 
 
-    // Input año
+    // ======================================
+    //              INPUT AÑO
+    // ======================================
 
     const inputAnio = crearInput("inputAnio");
 
@@ -377,7 +533,9 @@ function crearFormulario() {
     formulario.appendChild(inputAnio);
 
 
-    // Botón guardar
+    // ======================================
+    //              BOTÓN GUARDAR
+    // ======================================
 
     const botonGuardar = crearBoton("botonGuardar");
 

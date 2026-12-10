@@ -243,6 +243,11 @@ select option {
 
 }
 
+#selectAlumnos,
+#selectMaterias {
+    margin-right: 8px;
+    margin-bottom: 10px;
+}
 /*-----------------------------------------------------------------------------*/
 /* ========================= */
 /*       RESPONSIVIDAD       */ 
