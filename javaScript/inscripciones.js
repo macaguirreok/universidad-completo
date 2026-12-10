@@ -264,6 +264,8 @@ async function mostrarInscripciones() {
 
     const inscripciones = await obtenerInscripciones();
 
+    inscripciones.sort((a, b) => a.id_inscripcion - b.id_inscripcion);
+
     // Limpiamos el tbody antes de cargar los datos
     tbody.innerHTML = "";
 
@@ -329,6 +331,10 @@ async function mostrarInscripciones() {
 
         columnaAcciones.appendChild(botonEditar);
 
+        botonEditar.addEventListener("click", function() {
+        crearFormularioEdicion(inscripcion);
+        });
+
 
         // Botón eliminar
         const botonEliminar = crearBoton("botonEliminar");
@@ -337,6 +343,10 @@ async function mostrarInscripciones() {
 
         columnaAcciones.appendChild(botonEliminar);
 
+        botonEliminar.addEventListener("click", function() {
+        eliminarInscripcion(idInscripcion);
+        });
+
 
         // Agregamos la fila al tbody
         tbody.appendChild(fila);
@@ -344,6 +354,57 @@ async function mostrarInscripciones() {
     }
 
 }
+
+
+
+ // ======================================
+ //       ELIMINAR INSCRIPCIÓN
+ // ======================================
+
+async function eliminarInscripcion(idInscripcion) {
+
+    // Pedimos confirmación antes de eliminar
+    const confirmar = confirm("¿Estás seguro de que deseas eliminar esta inscripción?");
+
+    if (!confirmar) {
+        return;
+    }
+
+
+    try {
+
+        // Enviamos la petición DELETE
+        const respuesta = await fetch(`http://localhost:3000/inscripciones/${idInscripcion}`, {
+
+            method: "DELETE"
+
+        });
+
+
+        const resultado = await respuesta.json();
+
+
+        if (!respuesta.ok) {
+
+            throw new Error(resultado.mensaje);
+
+        }
+
+
+        alert(resultado.mensaje);
+
+        // Actualizamos la tabla
+        mostrarInscripciones();
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
 
 
 // ======================================
@@ -467,8 +528,6 @@ function crearFormulario() {
 
         const selectMaterias = document.createElement("select");
 
-        selectMaterias.style.marginBottom = "10px";
-
         selectMaterias.id = "selectMaterias";
 
         formulario.appendChild(selectMaterias);
@@ -545,7 +604,351 @@ function crearFormulario() {
 
     formulario.appendChild(botonGuardar);
 
+
+    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
+
+
+botonGuardar.addEventListener("click", async function() {
+
+    // Obtenemos los valores del formulario
+    const idAlumno = selectAlumnos.value;
+    const idMateria = selectMaterias.value;
+    const fecha = inputFecha.value;
+    const anioCursada = inputAnio.value;
+
+
+    // Validamos que no haya campos vacíos
+    if (!idAlumno || !idMateria || !fecha || !anioCursada) {
+
+        alert("Completa todos los campos");
+
+        return;
+
+    }
+
+
+    // Creamos el objeto con los datos
+    const datosInscripcion = {
+
+        id_alumno: idAlumno,
+        id_materia: idMateria,
+        fecha: fecha,
+        anio_cursada: anioCursada
+
+    };
+
+
+    try {
+
+        // Enviamos los datos al backend
+        const respuesta = await fetch("http://localhost:3000/inscripciones", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(datosInscripcion)
+
+        });
+
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+
+            throw new Error(resultado.mensaje);
+
+        }
+
+
+        alert(resultado.mensaje);
+
+        formulario.remove();
+
+        mostrarInscripciones();
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+});
+
+
 }
+
+
+
+
+// ======================================
+//    FUNCIÓN PARA EDITAR INSCRIPCIÓN
+// ======================================
+
+async function crearFormularioEdicion(inscripcion) {
+
+    // Verificamos si ya existe el formulario
+    const formularioExistente = document.getElementById("formularioEdicion");
+
+    if (formularioExistente) {
+        return;
+    }
+
+
+    // Creamos el formulario
+    const formulario = crearForm("formularioEdicion");
+
+    divPrincipal.appendChild(formulario);
+
+
+    // Título
+    const tituloFormulario = crearTextoh2("tituloFormularioEdicion");
+
+    tituloFormulario.textContent = "Editar inscripción";
+
+    formulario.appendChild(tituloFormulario);
+
+
+    // ======================================
+    //              SELECT ALUMNOS
+    // ======================================
+
+    const selectAlumnos = document.createElement("select");
+
+    selectAlumnos.id = "selectAlumnos";
+
+    formulario.appendChild(selectAlumnos);
+
+
+    const opcionInicialAlumno = document.createElement("option");
+
+    opcionInicialAlumno.value = "";
+
+    opcionInicialAlumno.textContent = "Seleccione un alumno";
+
+    selectAlumnos.appendChild(opcionInicialAlumno);
+
+
+    // ======================================
+    //              SELECT MATERIAS
+    // ======================================
+
+    const selectMaterias = document.createElement("select");
+
+    selectMaterias.id = "selectMaterias";
+
+    formulario.appendChild(selectMaterias);
+
+
+    const opcionInicialMateria = document.createElement("option");
+
+    opcionInicialMateria.value = "";
+
+    opcionInicialMateria.textContent = "Seleccione una materia";
+
+    selectMaterias.appendChild(opcionInicialMateria);
+
+
+    // ======================================
+    //       CARGAR ALUMNOS Y MATERIAS
+    // ======================================
+
+    const alumnos = await traerAlumnos();
+
+    const materias = await traerMaterias();
+
+
+    for (let alumno of alumnos) {
+
+        const opcion = document.createElement("option");
+
+        opcion.value = alumno.id_alumno;
+
+        opcion.textContent = alumno.nombre;
+
+        selectAlumnos.appendChild(opcion);
+
+    }
+
+
+    for (let materia of materias) {
+
+        const opcion = document.createElement("option");
+
+        opcion.value = materia.id_materia;
+
+        opcion.textContent = materia.nombre;
+
+        selectMaterias.appendChild(opcion);
+
+    }
+
+
+    // ======================================
+    //       SELECCIONAR DATOS ACTUALES
+    // ======================================
+
+    const alumnoActual = alumnos.find(function(alumno) {
+        return alumno.nombre === inscripcion.alumno;
+    });
+
+
+    const materiaActual = materias.find(function(materia) {
+        return materia.nombre === inscripcion.materia;
+    });
+
+
+    if (!alumnoActual || !materiaActual) {
+
+        formulario.remove();
+
+        alert("No se pudieron identificar el alumno o la materia de esta inscripción.");
+
+        return;
+
+    }
+
+
+    selectAlumnos.value = alumnoActual.id_alumno;
+
+    selectMaterias.value = materiaActual.id_materia;
+
+
+    // ======================================
+    //              INPUT FECHA
+    // ======================================
+
+    const inputFecha = crearInput("inputFechaEdicion");
+
+    inputFecha.type = "date";
+
+    inputFecha.value = inscripcion.fecha.substring(0, 10);
+
+    formulario.appendChild(inputFecha);
+
+
+    // ======================================
+    //              INPUT AÑO
+    // ======================================
+
+    const inputAnio = crearInput("inputAnioEdicion");
+
+    inputAnio.type = "number";
+
+    inputAnio.placeholder = "Año de cursada";
+
+    inputAnio.value = inscripcion.anio_cursada;
+
+    formulario.appendChild(inputAnio);
+
+
+    // ======================================
+    //              BOTÓN GUARDAR
+    // ======================================
+
+    const botonGuardar = crearBoton("botonGuardarEdicion");
+
+    botonGuardar.textContent = "Guardar cambios";
+
+    botonGuardar.type = "button";
+
+    formulario.appendChild(botonGuardar);
+
+
+    // Scroll automático hacia el formulario
+    formulario.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+
+
+    // ======================================
+    //                EVENTO PUT
+    // ======================================
+
+    botonGuardar.addEventListener("click", async function() {
+
+        const idAlumno = selectAlumnos.value;
+
+        const idMateria = selectMaterias.value;
+
+        const fecha = inputFecha.value;
+
+        const anioCursada = inputAnio.value;
+
+
+        // Validamos los campos
+        if (!idAlumno || !idMateria || !fecha || !anioCursada) {
+
+            alert("Completa todos los campos");
+
+            return;
+
+        }
+
+
+        // Creamos el objeto con los datos
+        const datosInscripcion = {
+
+            id_alumno: Number(idAlumno),
+
+            id_materia: Number(idMateria),
+
+            fecha: fecha,
+
+            anio_cursada: Number(anioCursada)
+
+        };
+
+
+        try {
+
+            const respuesta = await fetch(
+                `http://localhost:3000/inscripciones/${inscripcion.id_inscripcion}`,
+                {
+
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(datosInscripcion)
+
+                }
+            );
+
+
+            const resultado = await respuesta.json();
+
+
+            if (!respuesta.ok) {
+
+                throw new Error(resultado.mensaje);
+
+            }
+
+
+            alert(resultado.mensaje);
+
+            formulario.remove();
+
+            mostrarInscripciones();
+
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+
+    });
+
+}
+
 
 
 // ======================================
