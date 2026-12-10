@@ -82,9 +82,9 @@ divPrincipal.appendChild(textoPrincipal);
 
 // Creamos el botón de crear materia
 
-const botonCrearProf = crearBoton("botonCrear");
-botonCrearProf.textContent = "Crear Materia";
-divPrincipal.appendChild(botonCrearProf);
+const botonCrearMateria = crearBoton("botonCrear");
+botonCrearMateria.textContent = "Crear Materia";
+divPrincipal.appendChild(botonCrearMateria);
 
 // Creo subtitulo h2, Materias
 
@@ -155,11 +155,19 @@ async function obtenerAlumnos(){
 
 obtenerAlumnos();
 
+
+
+
+
+
+
 //* Ahora, creo las tablas dinámicamente para hacer el get
 
-async function mostrarAlumnos(){
+async function mostrarMaterias(){
 
     const materias = await obtenerAlumnos(); //es un array de objetos
+
+     tbody.innerHTML = ""; // Elimina las filas anteriores
 
     for ( let materia of materias){
 
@@ -210,7 +218,12 @@ async function mostrarAlumnos(){
             }
         };
 
-mostrarAlumnos();
+mostrarMaterias();
+
+
+
+
+
 
 
 
@@ -227,6 +240,22 @@ function crearFormulario() {
     }
 
 
+    //* Acá voy a hacer un fetch para traer los profesores disponibles/existentes
+
+    async function traerProfesores(){
+
+        const respuesta = await fetch("http://localhost:3000/profesores");
+
+        const datos = await respuesta.json();
+
+        return datos;
+        //console.log(datos);
+    }
+
+    //Si quisiera mostrar con el console.log de la fn, al hacer f12 en el navegador.
+    //traerProfesores();
+
+    
     // Creamos el formulario
     const formulario = crearForm("formu");
 
@@ -248,44 +277,119 @@ function crearFormulario() {
 
     formulario.appendChild(input);
 
-    //* Acá intentmos crear el select -------------
+    //* Acá creamos el select -------------
 
-    const select = document.createElement("select");
+    //*Acá va a haber una fn para poder mostrar a los prof traidos, en el select
 
-    const opcion1 = document.createElement("option");
-    opcion1.value = "1"; //es para despues el id_profesor de la bd
-    opcion1.textContent = "Juan Pérez"; //y este para el nombre del prof traido de la bd
+    async function mostrarProfesores(){
 
-    const opcion2 = document.createElement("option");
-    opcion2.value = "2";
-    opcion2.textContent = "Ana Gómez";
+        const profesores = await traerProfesores();
 
-    // Agregar las opciones al select
-    select.appendChild(opcion1);
-    select.appendChild(opcion2);
+         const select = document.createElement("select");
 
-    // Agregar el select al formulario
-    formulario.appendChild(select);
+        for(let prof of profesores){
 
-    //* -- hasta acá -------------------------------
+            //Profesores traidos de profesoresController, y no de materiasController, por eso
+            //le puse nombreProfProf
+            const nombreProfProf = prof.nombre;
+
+            const idProfesor = prof.id_profesor;
+
+            const opcion1 = document.createElement("option");
+            opcion1.value = idProfesor; //es par el id_profesor de la bd
+            opcion1.textContent = nombreProfProf; //y este para el nombre del prof traido de la bd
+
+             // Agregar las opciones al select
+              select.appendChild(opcion1);
+
+              // Agregar el select al formulario
+             formulario.appendChild(select);
+
+        }
+
+                
+            // Agregamos el botón guardar
+            const botonAgregar = crearBoton("guardar");
+
+            botonAgregar.textContent = "Guardar materia";
+
+            botonAgregar.type = "button";
+
+            formulario.appendChild(botonAgregar);
 
 
-    // Agregamos el botón guardar
-    const botonAgregar = crearBoton("guardar");
+              //????????????????????????????????????????????????????????????
+             //?------ ---Agregamos función para el botón agregar----------
+            //????????????????????????????????????????????????????????????
 
-    botonAgregar.textContent = "Guardar materia";
 
-    botonAgregar.type = "button";
+            botonAgregar.addEventListener("click", async function() {
 
-    formulario.appendChild(botonAgregar);
+            const nombre = input.value;
+            const idProfesor = select.value;
+
+            const datosMateria = {
+                nombre: nombre,
+                id_profesor: idProfesor
+            };
+
+          try {
+
+           const respuesta = await fetch("http://127.0.0.1:3000/materias", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(datosMateria)
+
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.mensaje);
+        }
+
+        alert(resultado.mensaje);
+
+        formulario.remove();
+
+        mostrarMaterias();
+
+    } catch(error) {
+
+        console.error(error);
+        alert(error.message);
+
+    }
+
+});
+
+    }
+
+    mostrarProfesores();
+
+
+
+    //* El sistema baja hasta el final, al hacer click en el boton
+
+    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
 
 }
 
+
+
+
+
+
 // -- Eventos en el botón crear
 
-botonCrearProf.addEventListener("click" , crearFormulario);
+botonCrearMateria.addEventListener("click" , crearFormulario);
 
-//! Evento botón para volver al inicio
+//* Evento botón para volver al inicio
 
 botonVolver.addEventListener("click", function(){
 window.location.href = "index.html";
