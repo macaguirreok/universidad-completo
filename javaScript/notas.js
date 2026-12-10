@@ -98,6 +98,22 @@ function crearColumnaTbody(idNombre) {
     return td;
 }
 
+// Mostrar un único formulario a la vez
+function mostrarFormulario(formulario) {
+    const formularioExistente = document.getElementById("formu");
+
+    if (formularioExistente) {
+        formularioExistente.remove();
+    }
+
+    divPrincipal.appendChild(formulario);
+
+    formulario.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+}
+
 
 // OBTENER DATOS DE LA API
 
@@ -206,9 +222,6 @@ async function crearFormulario() {
         materias = await obtenerMaterias();
         inscripciones = await obtenerInscripciones();
 
-        const formularioExistente = document.getElementById("formu");
-        if (formularioExistente) formularioExistente.remove();
-
         const formulario = crearForm("formu");
 
         const titulo = crearTextoh2("Registrar nota");
@@ -216,7 +229,7 @@ async function crearFormulario() {
 
         // SELECT ALUMNO
         const labelAlumno = document.createElement("label");
-        labelAlumno.htmlFor = "selectAlumno";
+        labelAlumno.htmlFor = "selectAlumnos";
         formulario.appendChild(labelAlumno);
 
         const selectAlumno = document.createElement("select");
@@ -238,7 +251,7 @@ async function crearFormulario() {
 
         // SELECT MATERIA
         const labelMateria = document.createElement("label");
-        labelMateria.htmlFor = "selectMateria";
+        labelMateria.htmlFor = "selectMaterias";
         formulario.appendChild(labelMateria);
 
         const selectMateria = document.createElement("select");
@@ -433,11 +446,7 @@ async function crearFormulario() {
             }
         });
 
-        divPrincipal.appendChild(formulario);
-        formulario.scrollIntoView({
-            behavior: "smooth",
-            block: "end"
-        });
+        mostrarFormulario(formulario);
 
     } catch (error) {
         console.error(error);
@@ -449,9 +458,6 @@ async function crearFormulario() {
 // FORMULARIO PARA EDITAR UNA NOTA
 
 function crearFormularioEdicion(nota) {
-    const formularioExistente = document.getElementById("formu");
-    if (formularioExistente) formularioExistente.remove();
-
     const formulario = crearForm("formu");
 
     const titulo = crearTextoh2("Editar nota");
@@ -544,11 +550,7 @@ function crearFormularioEdicion(nota) {
         }
     });
 
-    divPrincipal.appendChild(formulario);
-    formulario.scrollIntoView({
-        behavior: "smooth",
-        block: "end"
-    });
+    mostrarFormulario(formulario);
 }
 
 

@@ -34,6 +34,7 @@ function crearBoton(idNombre){
     const boton = document.createElement("button");
     boton.id = idNombre;
     return boton;
+
 }
 
 // Función para crear form
@@ -43,6 +44,7 @@ function crearForm(idNombre){
     const form = document.createElement("form");
     form.id = idNombre;
     return form;
+
 }
 
 // Función para crear input
@@ -52,6 +54,7 @@ function crearInput(idNombre){
     const input = document.createElement("input");
     input.id = idNombre;
     return input;
+
 }
 
 // ======================================
@@ -79,14 +82,10 @@ const textoPrincipal = crearTextoh1("SistUniv");
 textoPrincipal.textContent = "Sistema universitario";
 divPrincipal.appendChild(textoPrincipal);
 
-// Creamos el botón de crear profesor
-
 const botonCrearProfesor = crearBoton("botonCrear");
 botonCrearProfesor.textContent = "Crear Profesor";
 botonCrearProfesor.type = "button";
 divPrincipal.appendChild(botonCrearProfesor);
-
-// Creamos subtítulo h2
 
 const Textoh2 = crearTextoh2("textoSubtit");
 Textoh2.textContent = "Profesores";
@@ -109,8 +108,6 @@ tabla.appendChild(cabeceraTabla);
 const filaCabecera = document.createElement("tr");
 cabeceraTabla.appendChild(filaCabecera);
 
-// Función para crear columnas (th)
-
 function crearColumnaCabecera(idNombre){
 
     const th = document.createElement("th");
@@ -126,10 +123,30 @@ const acciones = crearColumnaCabecera("acciones");
 acciones.textContent = "Acciones";
 filaCabecera.appendChild(acciones);
 
-// Creamos el tbody
-
 const tbody = document.createElement("tbody");
 tabla.appendChild(tbody);
+
+
+// ======================================
+//        MOSTRAR UN ÚNICO FORMULARIO
+// ======================================
+
+function mostrarFormulario(formulario){
+
+    const formularioExistente = document.getElementById("formu");
+
+    if(formularioExistente){
+        formularioExistente.remove();
+    }
+
+    divPrincipal.appendChild(formulario);
+
+    formulario.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+
+}
 
 
 // ======================================
@@ -154,19 +171,15 @@ async function mostrarProfesores(){
 
     const profesores = await obtenerProfesores();
 
-    tbody.innerHTML = ""; // Elimina las filas anteriores
+    tbody.innerHTML = "";
 
     for (let profesor of profesores){
 
         const idProfesor = profesor.id_profesor;
-
         const nombreProfesor = profesor.nombre;
 
         const tr = document.createElement("tr");
-
         tbody.appendChild(tr);
-
-        // Función para crear columnas (td)
 
         function crearColumnaTbody(idNombre){
 
@@ -182,8 +195,6 @@ async function mostrarProfesores(){
         const accionesHC = crearColumnaTbody("HCacciones");
         accionesHC.className = "acciones";
         tr.appendChild(accionesHC);
-
-        // Creamos los botones
 
         const botonEditar = crearBoton("btnEditar");
         botonEditar.textContent = "Editar";
@@ -227,15 +238,15 @@ async function mostrarProfesores(){
 
                 });
 
-                const resultado = await respuesta.json();
+                const resultado = await respuesta.json().catch(() => ({}));
 
                 if (!respuesta.ok) {
-                    throw new Error(resultado.mensaje);
+                    throw new Error(resultado.mensaje || "No se pudo eliminar el profesor.");
                 }
 
-                alert(resultado.mensaje);
+                alert(resultado.mensaje || "Profesor eliminado correctamente.");
 
-                mostrarProfesores();
+                await mostrarProfesores();
 
             } catch(error) {
 
@@ -259,54 +270,24 @@ mostrarProfesores();
 
 function crearFormulario() {
 
-    // Verificamos si ya existe el formulario
-
-    const formularioExistente = document.getElementById("formu");
-
-    if (formularioExistente) {
-        return;
-    }
-
-    // Creamos el formulario
-
     const formulario = crearForm("formu");
 
-    divPrincipal.appendChild(formulario);
-
-    // Agregamos el título
-
     const titulo = crearTextoh2("CrearProfesor");
-
     titulo.textContent = "Crear profesor";
-
     formulario.appendChild(titulo);
 
-    // Agregamos el input
-
     const input = crearInput("inputNombre");
-
     input.placeholder = "Nombre del profesor";
-
     formulario.appendChild(input);
 
-    // Agregamos el botón guardar
-
     const botonAgregar = crearBoton("guardar");
-
     botonAgregar.textContent = "Guardar profesor";
-
     botonAgregar.type = "button";
-
     formulario.appendChild(botonAgregar);
-
-
-    // Evento para el botón agregar
 
     botonAgregar.addEventListener("click", async function() {
 
         const nombre = input.value;
-
-        // Creamos el objeto con los datos del profesor
 
         const datosProfesor = {
             nombre: nombre
@@ -347,14 +328,9 @@ function crearFormulario() {
 
     });
 
-    // Bajamos hasta el formulario
-
-    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
+    mostrarFormulario(formulario);
 
 }
-
-
-// Evento del botón crear
 
 botonCrearProfesor.addEventListener("click", crearFormulario);
 
@@ -365,48 +341,20 @@ botonCrearProfesor.addEventListener("click", crearFormulario);
 
 async function mostrarFormularioEditar(profesor) {
 
-    // Evitamos que haya dos formularios abiertos
-
-    const formularioExistente = document.getElementById("formu");
-
-    if (formularioExistente) {
-        return;
-    }
-
-    // Creamos el formulario
-
     const formulario = crearForm("formu");
 
-    divPrincipal.appendChild(formulario);
-
-    // Título
-
     const titulo = crearTextoh2("editarProfesor");
-
     titulo.textContent = "Editar profesor";
-
     formulario.appendChild(titulo);
 
-    // Input con el nombre actual
-
     const input = crearInput("inputNombre");
-
     input.value = profesor.nombre;
-
     formulario.appendChild(input);
 
-    // Botón guardar cambios
-
     const botonGuardar = crearBoton("guardarCambios");
-
     botonGuardar.textContent = "Guardar cambios";
-
     botonGuardar.type = "button";
-
     formulario.appendChild(botonGuardar);
-
-
-    // Evento para modificar el profesor
 
     botonGuardar.addEventListener("click", async function() {
 
@@ -451,7 +399,7 @@ async function mostrarFormularioEditar(profesor) {
 
     });
 
-    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
+    mostrarFormulario(formulario);
 
 }
 
