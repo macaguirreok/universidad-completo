@@ -1,4 +1,3 @@
-
 // Función para crear divs
 
 function crearDivs(idNombre){
@@ -134,6 +133,30 @@ filaCabecera.appendChild(acciones);
 const tbody = document.createElement("tbody");
 tabla.appendChild(tbody);
 
+
+// ======================================
+//        MOSTRAR UN ÚNICO FORMULARIO
+// ======================================
+
+function mostrarFormulario(formulario){
+
+    const formularioExistente = document.getElementById("formu");
+
+    if(formularioExistente){
+        formularioExistente.remove();
+    }
+
+    divPrincipal.appendChild(formulario);
+
+    requestAnimationFrame(() => {
+    formulario.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+});
+}
+
+
 //* Acá tengo que crear todo dinamicamente ---------------------------------------------
 
 //* Primero hago el fetch:
@@ -223,7 +246,7 @@ async function mostrarMaterias(){
         mostrarFormularioEditar(materia);
         });
 
-        
+
 
         //* Acción del botón eliminar:
 
@@ -261,7 +284,7 @@ async function mostrarMaterias(){
     }
 
 });
-                
+
             }
         };
 
@@ -278,15 +301,6 @@ mostrarMaterias();
 
 function crearFormulario() {
 
-    // Verificamos si ya existe el formulario
-    const formularioExistente = document.getElementById("formu");
-
-    // Si ya existe, terminamos la función
-    if (formularioExistente) {
-        return;
-    }
-
-
     //* Acá voy a hacer un fetch para traer los profesores disponibles/existentes
 
     async function traerProfesores(){
@@ -302,11 +316,11 @@ function crearFormulario() {
     //Si quisiera mostrar con el console.log de la fn, al hacer f12 en el navegador.
     //traerProfesores();
 
-    
+
     // Creamos el formulario
     const formulario = crearForm("formu");
 
-    divPrincipal.appendChild(formulario);
+    mostrarFormulario(formulario);
 
 
     // Agregamos el título
@@ -354,7 +368,7 @@ function crearFormulario() {
 
         }
 
-                
+
             // Agregamos el botón guardar
             const botonAgregar = crearBoton("guardar");
 
@@ -421,12 +435,6 @@ function crearFormulario() {
 
     mostrarProfesores();
 
-
-
-    //* El sistema baja hasta el final, al hacer click en el boton
-
-    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
-
 }
 
 
@@ -453,16 +461,10 @@ window.location.href = "index.html";
 
 async function mostrarFormularioEditar(materia) {
 
-    // Evitamos que haya dos formularios abiertos
-    const formularioExistente = document.getElementById("formu");
-
-    if (formularioExistente) {
-        return;
-    }
-
     // Creamos el formulario
     const formulario = crearForm("formu");
-    divPrincipal.appendChild(formulario);
+
+    mostrarFormulario(formulario);
 
     // Título
     const titulo = crearTextoh2("editarMateria");
@@ -548,10 +550,15 @@ async function mostrarFormularioEditar(materia) {
 
     });
 
-    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
-
 }
 
 
+// ======================================
+//        BOTON VOLVER AL HOME
+// ======================================
 
+botonVolver.addEventListener("click", function(){
 
+    window.location.href = "index.html";
+
+});

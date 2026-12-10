@@ -141,10 +141,12 @@ function mostrarFormulario(formulario){
 
     divPrincipal.appendChild(formulario);
 
+    requestAnimationFrame(() => {
     formulario.scrollIntoView({
         behavior: "smooth",
         block: "end"
     });
+});
 
 }
 
