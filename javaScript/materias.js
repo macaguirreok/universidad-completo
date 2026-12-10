@@ -171,6 +171,8 @@ async function mostrarMaterias(){
 
     for ( let materia of materias){
 
+        const idMateria = materia.id_materia;
+
         const nombreMateria = materia.nombre;
 
         const nombreProfesor = materia.nombre_profesor;
@@ -214,6 +216,43 @@ async function mostrarMaterias(){
         const botonEliminar = crearBoton("btnEliminar");
         botonEliminar.textContent = "Eliminar";
         accionesHC.appendChild(botonEliminar);
+
+        //* Acción del botón eliminar
+
+        botonEliminar.addEventListener("click", async function() {
+
+    const confirmar = confirm("¿Estás segura de que querés eliminar esta materia?");
+
+    if (!confirmar) {
+        return;
+    }
+
+    try {
+
+        const respuesta = await fetch(`http://localhost:3000/materias/${idMateria}`, {
+
+            method: "DELETE"
+
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(resultado.mensaje);
+        }
+
+        alert(resultado.mensaje);
+
+        mostrarMaterias();
+
+    } catch(error) {
+
+        console.error(error);
+        alert(error.message);
+
+    }
+
+});
                 
             }
         };
@@ -325,9 +364,11 @@ function crearFormulario() {
 
             botonAgregar.addEventListener("click", async function() {
 
-            const nombre = input.value;
-            const idProfesor = select.value;
+            const nombre = input.value; //valor del input (con el nombre de la materia)
+            const idProfesor = select.value; //valor del select (con el id del profesor, que justamente le..)
+                                             //agregamos cuando hicimos el get a profesores, para ese select.
 
+            //Acá, crea un objeto con los datos de la materia:                                 
             const datosMateria = {
                 nombre: nombre,
                 id_profesor: idProfesor
@@ -343,7 +384,7 @@ function crearFormulario() {
                 "Content-Type": "application/json"
             },
 
-            body: JSON.stringify(datosMateria)
+            body: JSON.stringify(datosMateria) //convierte a json, el objeto js
 
         });
 
