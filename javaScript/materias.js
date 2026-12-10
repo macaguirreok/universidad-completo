@@ -207,7 +207,7 @@ async function mostrarMaterias(){
         accionesHC.className = "acciones";
         tr.appendChild(accionesHC);
 
-        //creo los dos botones que van en acciones
+        //*creo los dos botones que van en acciones
 
         const botonEditar = crearBoton("btnEditar");
         botonEditar.textContent = "Editar";
@@ -217,7 +217,15 @@ async function mostrarMaterias(){
         botonEliminar.textContent = "Eliminar";
         accionesHC.appendChild(botonEliminar);
 
-        //* Acción del botón eliminar
+        //*Acción put, del botón editar:
+
+        botonEditar.addEventListener("click", function() {
+        mostrarFormularioEditar(materia);
+        });
+
+        
+
+        //* Acción del botón eliminar:
 
         botonEliminar.addEventListener("click", async function() {
 
@@ -438,6 +446,111 @@ window.location.href = "index.html";
 
 
 
+
+
+
+//* formulario de editar
+
+async function mostrarFormularioEditar(materia) {
+
+    // Evitamos que haya dos formularios abiertos
+    const formularioExistente = document.getElementById("formu");
+
+    if (formularioExistente) {
+        return;
+    }
+
+    // Creamos el formulario
+    const formulario = crearForm("formu");
+    divPrincipal.appendChild(formulario);
+
+    // Título
+    const titulo = crearTextoh2("editarMateria");
+    titulo.textContent = "Editar materia";
+    formulario.appendChild(titulo);
+
+    // Input con el nombre actual
+    const input = crearInput("inputNombre");
+    input.value = materia.nombre;
+    formulario.appendChild(input);
+
+    // Traemos los profesores
+    const respuestaProfesores = await fetch("http://127.0.0.1:3000/profesores");
+    const profesores = await respuestaProfesores.json();
+
+    // Creamos el select
+    const select = document.createElement("select");
+
+    for (let prof of profesores) {
+
+        const opcion = document.createElement("option");
+
+        opcion.value = prof.id_profesor;
+        opcion.textContent = prof.nombre;
+
+        select.appendChild(opcion);
+    }
+
+    // Seleccionamos el profesor que ya tenía asignado
+    select.value = String(materia.id_profesor);
+
+    formulario.appendChild(select);
+
+    // Botón guardar cambios
+    const botonGuardar = crearBoton("guardarCambios");
+    botonGuardar.textContent = "Guardar cambios";
+    botonGuardar.type = "button";
+    formulario.appendChild(botonGuardar);
+
+    // Evento para modificar la materia
+    botonGuardar.addEventListener("click", async function() {
+
+        const nombre = input.value;
+        const idProfesor = select.value;
+
+        const datosMateria = {
+            nombre: nombre,
+            id_profesor: idProfesor
+        };
+
+        try {
+
+            const respuesta = await fetch(`http://127.0.0.1:3000/materias/${materia.id_materia}`, {
+
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(datosMateria)
+
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje);
+            }
+
+            alert(resultado.mensaje);
+
+            formulario.remove();
+
+            mostrarMaterias();
+
+        } catch(error) {
+
+            console.error(error);
+            alert(error.message);
+
+        }
+
+    });
+
+    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
+
+}
 
 
 
