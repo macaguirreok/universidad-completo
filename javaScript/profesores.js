@@ -36,8 +36,6 @@ function crearBoton(idNombre){
     return boton;
 }
 
-// No voy a hacer todavía a table como function
-
 // Función para crear form
 
 function crearForm(idNombre){
@@ -64,35 +62,40 @@ const contenedorBoton = document.createElement("div");
 contenedorBoton.id = "contenedorBoton";
 document.body.appendChild(contenedorBoton);
 
-
 const botonVolver = crearBoton("btnVolver");
 botonVolver.textContent = "Volver al inicio";
+botonVolver.type = "button";
 contenedorBoton.appendChild(botonVolver);
 
 
-//** Arrancamos con el primer div */
+// ======================================
+//        DIV PRINCIPAL
+// ======================================
 
 const divPrincipal = crearDivs("divPrincipal");
 document.body.appendChild(divPrincipal);
 
 const textoPrincipal = crearTextoh1("SistUniv");
 textoPrincipal.textContent = "Sistema universitario";
-// Lo agregamos al divPrincipal
 divPrincipal.appendChild(textoPrincipal);
 
 // Creamos el botón de crear profesor
 
-const botonCrearProf = crearBoton("botonCrear");
-botonCrearProf.textContent = "Crear profesor";
-divPrincipal.appendChild(botonCrearProf);
+const botonCrearProfesor = crearBoton("botonCrear");
+botonCrearProfesor.textContent = "Crear Profesor";
+botonCrearProfesor.type = "button";
+divPrincipal.appendChild(botonCrearProfesor);
 
-// Creo subtitulo h2, profesores
+// Creamos subtítulo h2
 
 const Textoh2 = crearTextoh2("textoSubtit");
 Textoh2.textContent = "Profesores";
 divPrincipal.appendChild(Textoh2);
 
-// Creo sección alumnos para poner la tabla
+
+// ======================================
+//        TABLA DE PROFESORES
+// ======================================
 
 const seccionProfesores = document.createElement("section");
 divPrincipal.appendChild(seccionProfesores);
@@ -106,7 +109,7 @@ tabla.appendChild(cabeceraTabla);
 const filaCabecera = document.createElement("tr");
 cabeceraTabla.appendChild(filaCabecera);
 
-// Función para crear columnas (th) en la filaCabecera
+// Función para crear columnas (th)
 
 function crearColumnaCabecera(idNombre){
 
@@ -115,87 +118,179 @@ function crearColumnaCabecera(idNombre){
     return th;
 }
 
-const nombreProfesor = crearColumnaCabecera("nombreProf");
-nombreProfesor.textContent = "Nombre";
+const nombreProfesor = crearColumnaCabecera("nombreProfesor");
+nombreProfesor.textContent = "Profesor";
 filaCabecera.appendChild(nombreProfesor);
 
 const acciones = crearColumnaCabecera("acciones");
 acciones.textContent = "Acciones";
 filaCabecera.appendChild(acciones);
 
-//creo el tbody
+// Creamos el tbody
 
 const tbody = document.createElement("tbody");
 tabla.appendChild(tbody);
 
-const tr = document.createElement("tr");
-tbody.appendChild(tr);
 
-//*** Datos hardcodeados */
+// ======================================
+//        GET: OBTENER PROFESORES
+// ======================================
 
-// Función para crear columnas (td) en la filaCabecera
+async function obtenerProfesores(){
 
-function crearColumnaTbody(idNombre){
+    const resultado = await fetch("http://localhost:3000/profesores");
 
-    const td = document.createElement("td");
-    td.id = idNombre;
-    return td;
+    const datos = await resultado.json();
+
+    return datos;
 }
 
-const nombreHCProf = crearColumnaTbody("HCnombreProf");
-nombreHCProf.textContent = "Laurita";
-tr.appendChild(nombreHCProf);
 
-const accionesHC = crearColumnaTbody("HCacciones");
-accionesHC.className = "acciones";
-tr.appendChild(accionesHC);
+// ======================================
+//        MOSTRAR PROFESORES
+// ======================================
 
-//creo los dos botones que van en acciones
+async function mostrarProfesores(){
 
-const botonEditar = crearBoton("btnEditar");
-botonEditar.textContent = "Editar";
-accionesHC.appendChild(botonEditar);
+    const profesores = await obtenerProfesores();
 
-const botonEliminar = crearBoton("btnEliminar");
-botonEliminar.textContent = "Eliminar";
-accionesHC.appendChild(botonEliminar);
+    tbody.innerHTML = ""; // Elimina las filas anteriores
 
-//* Me falta la parte de abajo ahora, el FORM
+    for (let profesor of profesores){
+
+        const idProfesor = profesor.id_profesor;
+
+        const nombreProfesor = profesor.nombre;
+
+        const tr = document.createElement("tr");
+
+        tbody.appendChild(tr);
+
+        // Función para crear columnas (td)
+
+        function crearColumnaTbody(idNombre){
+
+            const td = document.createElement("td");
+            td.id = idNombre;
+            return td;
+        }
+
+        const nombreHCProfesor = crearColumnaTbody("HCnombreProfesor");
+        nombreHCProfesor.textContent = nombreProfesor;
+        tr.appendChild(nombreHCProfesor);
+
+        const accionesHC = crearColumnaTbody("HCacciones");
+        accionesHC.className = "acciones";
+        tr.appendChild(accionesHC);
+
+        // Creamos los botones
+
+        const botonEditar = crearBoton("btnEditar");
+        botonEditar.textContent = "Editar";
+        botonEditar.type = "button";
+        accionesHC.appendChild(botonEditar);
+
+        const botonEliminar = crearBoton("btnEliminar");
+        botonEliminar.textContent = "Eliminar";
+        botonEliminar.type = "button";
+        accionesHC.appendChild(botonEliminar);
+
+
+        // ======================================
+        //        PUT: BOTON EDITAR
+        // ======================================
+
+        botonEditar.addEventListener("click", function() {
+
+            mostrarFormularioEditar(profesor);
+
+        });
+
+
+        // ======================================
+        //        DELETE: BOTON ELIMINAR
+        // ======================================
+
+        botonEliminar.addEventListener("click", async function() {
+
+            const confirmar = confirm("¿Estás segura de que querés eliminar este profesor?");
+
+            if (!confirmar) {
+                return;
+            }
+
+            try {
+
+                const respuesta = await fetch(`http://localhost:3000/profesores/${idProfesor}`, {
+
+                    method: "DELETE"
+
+                });
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(resultado.mensaje);
+                }
+
+                alert(resultado.mensaje);
+
+                mostrarProfesores();
+
+            } catch(error) {
+
+                console.error(error);
+                alert(error.message);
+
+            }
+
+        });
+
+    }
+
+}
+
+mostrarProfesores();
+
+
+// ======================================
+//        POST: CREAR PROFESOR
+// ======================================
 
 function crearFormulario() {
 
     // Verificamos si ya existe el formulario
+
     const formularioExistente = document.getElementById("formu");
 
-    // Si ya existe, terminamos la función
     if (formularioExistente) {
         return;
     }
 
-
     // Creamos el formulario
+
     const formulario = crearForm("formu");
 
     divPrincipal.appendChild(formulario);
 
-
     // Agregamos el título
-    const titulo = crearTextoh2("CrearProf");
+
+    const titulo = crearTextoh2("CrearProfesor");
 
     titulo.textContent = "Crear profesor";
 
     formulario.appendChild(titulo);
 
-
     // Agregamos el input
+
     const input = crearInput("inputNombre");
 
     input.placeholder = "Nombre del profesor";
 
     formulario.appendChild(input);
 
+    // Agregamos el botón guardar
 
-    // Agregamos el botón
     const botonAgregar = crearBoton("guardar");
 
     botonAgregar.textContent = "Guardar profesor";
@@ -204,21 +299,169 @@ function crearFormulario() {
 
     formulario.appendChild(botonAgregar);
 
+
+    // Evento para el botón agregar
+
+    botonAgregar.addEventListener("click", async function() {
+
+        const nombre = input.value;
+
+        // Creamos el objeto con los datos del profesor
+
+        const datosProfesor = {
+            nombre: nombre
+        };
+
+        try {
+
+            const respuesta = await fetch("http://localhost:3000/profesores", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(datosProfesor)
+
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje);
+            }
+
+            alert(resultado.mensaje);
+
+            formulario.remove();
+
+            mostrarProfesores();
+
+        } catch(error) {
+
+            console.error(error);
+            alert(error.message);
+
+        }
+
+    });
+
+    // Bajamos hasta el formulario
+
+    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
+
 }
 
-// -- Eventos en el botón crear
 
-botonCrearProf.addEventListener("click" , crearFormulario);
+// Evento del botón crear
 
-//! Evento botón para volver al inicio
+botonCrearProfesor.addEventListener("click", crearFormulario);
+
+
+// ======================================
+//        PUT: EDITAR PROFESOR
+// ======================================
+
+async function mostrarFormularioEditar(profesor) {
+
+    // Evitamos que haya dos formularios abiertos
+
+    const formularioExistente = document.getElementById("formu");
+
+    if (formularioExistente) {
+        return;
+    }
+
+    // Creamos el formulario
+
+    const formulario = crearForm("formu");
+
+    divPrincipal.appendChild(formulario);
+
+    // Título
+
+    const titulo = crearTextoh2("editarProfesor");
+
+    titulo.textContent = "Editar profesor";
+
+    formulario.appendChild(titulo);
+
+    // Input con el nombre actual
+
+    const input = crearInput("inputNombre");
+
+    input.value = profesor.nombre;
+
+    formulario.appendChild(input);
+
+    // Botón guardar cambios
+
+    const botonGuardar = crearBoton("guardarCambios");
+
+    botonGuardar.textContent = "Guardar cambios";
+
+    botonGuardar.type = "button";
+
+    formulario.appendChild(botonGuardar);
+
+
+    // Evento para modificar el profesor
+
+    botonGuardar.addEventListener("click", async function() {
+
+        const nombre = input.value;
+
+        const datosProfesor = {
+            nombre: nombre
+        };
+
+        try {
+
+            const respuesta = await fetch(`http://localhost:3000/profesores/${profesor.id_profesor}`, {
+
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(datosProfesor)
+
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.mensaje);
+            }
+
+            alert(resultado.mensaje);
+
+            formulario.remove();
+
+            mostrarProfesores();
+
+        } catch(error) {
+
+            console.error(error);
+            alert(error.message);
+
+        }
+
+    });
+
+    formulario.scrollIntoView({ behavior: "smooth", block: "end" });
+
+}
+
+
+// ======================================
+//        BOTON VOLVER AL HOME
+// ======================================
 
 botonVolver.addEventListener("click", function(){
-window.location.href = "index.html";
+
+    window.location.href = "index.html";
+
 });
-
-
-
-
-
-
-
